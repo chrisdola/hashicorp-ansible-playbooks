@@ -1,0 +1,15 @@
+---
+- name: Print values of specified extra vars
+  hosts: localhost
+  gather_facts: false
+
+  tasks:
+    - name: Fail if var_names is not provided
+      ansible.builtin.fail:
+        msg: "You must pass -e 'var_names=[\"var1\",\"var2\"]' along with each variable's value"
+      when: var_names is not defined
+
+    - name: Print each variable value
+      ansible.builtin.debug:
+        msg: "{{ item }}: {{ vars[item] | default('undefined') }}"
+      loop: "{{ var_names if (var_names is iterable and var_names is not string) else var_names.split(',') }}"
